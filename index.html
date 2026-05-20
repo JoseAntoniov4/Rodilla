@@ -1,474 +1,647 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plan de Acción: Salud Articular para Bailarines</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        /* Custom scrollbar for a cleaner look */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f5f5f4; }
-        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
-        
-        .fade-in {
-            animation: fadeIn 0.4s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud Articular para Bailarines</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Essential Chart Container Styles */
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 350px;
-            max-height: 400px;
-        }
-        @media (max-width: 640px) {
-            .chart-container { height: 250px; }
-        }
-    </style>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        stone: {
-                            50: '#fafaf9',
-                            100: '#f5f5f4',
-                            200: '#e7e5e4',
-                            300: '#d6d3d1',
-                            700: '#44403c',
-                            800: '#292524',
-                            900: '#1c1917',
-                        },
-                        coral: {
-                            500: '#ef4444', // Red/Coral for warnings
-                        },
-                        sage: {
-                            500: '#10b981', // Green for health/recovery
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fafaf9;
+      color: #1c1917;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-    <!-- Chosen Palette: Warm Neutrals (Stone/Sand) with Coral (Warning) and Sage (Healing) Accents -->
-    <!-- Application Structure Plan: The SPA uses a dashboard layout with a fixed sidebar (bottom nav on mobile) to allow the user to easily switch between critical pieces of information: Immediate Pain Management, Understanding the Risks (Ignorance vs. Treatment), and a "Survival" strategy for the upcoming shows. This task-oriented structure directly answers the user's concerns in logical steps without overwhelming them with a wall of medical text. -->
-    <!-- Visualization & Content Choices: 
-         1. Interactive Dashboard (HTML/JS): Goal: Quick overview. Interaction: Clickable cards to navigate.
-         2. Trajectory Chart (Chart.js Line): Goal: Visually compare the consequences of ignoring the doctor vs. resting. Interaction: Hover for details. Justification: A visual graph is much more impactful than text to show the long-term risk to her dance career. Library: Chart.js.
-         3. Actionable Checklists (HTML/Tailwind): Goal: Provide immediate, practical steps. Interaction: Checkboxes (visual only for engagement). 
-    -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    /* ── Top bar ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e7e5e4;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .topbar-icon { font-size: 24px; color: #D85A30; }
+    .topbar h1 { font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .topbar span { font-size: 12px; color: #78716c; display: block; }
+
+    /* ── Main content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 90px;
+    }
+
+    /* ── Bottom nav ── */
+    .bottomnav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid #e7e5e4;
+      display: flex;
+      z-index: 100;
+      /* safe area for notched phones */
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      gap: 3px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #a8a29e;
+      font-size: 10px;
+      font-family: inherit;
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item i { font-size: 22px; }
+    .nav-item.active { color: #D85A30; }
+
+    /* ── Sections ── */
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .section-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .section-sub { font-size: 13px; color: #78716c; margin-bottom: 16px; line-height: 1.5; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-accent-red  { border-left: 3px solid #D85A30; border-radius: 0 12px 12px 0; }
+    .card-accent-green { border-left: 3px solid #1D9E75; border-radius: 0 12px 12px 0; }
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card p, .card li { font-size: 13px; color: #57534e; line-height: 1.6; }
+    .card ul { padding-left: 16px; }
+    .card li { margin-bottom: 4px; }
+
+    /* ── Tags / badges ── */
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .tag-red   { background: #FAECE7; color: #993C1D; }
+    .tag-green { background: #E1F5EE; color: #0F6E56; }
+
+    /* ── Dark banner (metrics) ── */
+    .dark-banner {
+      background: #292524;
+      color: #f5f5f4;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .dark-banner h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .metric {
+      background: #44403c;
+      border-radius: 8px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .metric i { font-size: 22px; color: #d6d3d1; }
+    .metric-label { font-size: 12px; font-weight: 600; margin: 4px 0 2px; }
+    .metric-desc { font-size: 10px; color: #a8a29e; line-height: 1.4; }
+
+    /* ── RICE list ── */
+    .rice-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f5f5f4;
+    }
+    .rice-item:last-child { border-bottom: none; }
+    .rice-item > i { font-size: 24px; color: #78716c; flex-shrink: 0; padding-top: 2px; }
+    .rice-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .rice-desc  { font-size: 12px; color: #78716c; line-height: 1.5; }
+
+    /* ── 2-col pill cards ── */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill-card { padding: 12px; border-radius: 10px; }
+    .pill-card.red   { background: #FAECE7; }
+    .pill-card.green { background: #E1F5EE; }
+    .pill-card h4 { font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+    .pill-card.red   h4 { color: #993C1D; }
+    .pill-card.green h4 { color: #0F6E56; }
+    .pill-card p  { font-size: 11px; line-height: 1.5; }
+    .pill-card.red   p { color: #712B13; }
+    .pill-card.green p { color: #085041; }
+
+    /* ── Chart ── */
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* ── Compare grid ── */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .compare-grid .card { margin-bottom: 0; }
+    .compare-grid h3 { font-size: 13px; }
+    .compare-grid ul { font-size: 11px; }
+
+    /* ── Accordion ── */
+    .accordion {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .acc-btn {
+      width: 100%;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f5f5f4;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1c1917;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .acc-btn i { font-size: 18px; color: #a8a29e; transition: transform 0.2s; }
+    .acc-btn.open i { transform: rotate(45deg); }
+    .acc-body { display: none; padding: 12px 16px; font-size: 12px; color: #57534e; line-height: 1.7; }
+    .acc-body.open { display: block; }
+
+    /* ── Love note ── */
+    .love-note {
+      background: #292524;
+      color: #f5f5f4;
+      border-radius: 12px;
+      padding: 20px 16px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .love-note h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .love-note p  { font-size: 12px; color: #d6d3d1; line-height: 1.7; }
+
+    /* ── Footer note ── */
+    .footer-note { font-size: 11px; color: #a8a29e; line-height: 1.5; margin-top: 8px; }
+
+    /* ── Desktop sidebar layout (≥768px) ── */
+    @media (min-width: 768px) {
+      body { flex-direction: row; }
+
+      .topbar { display: none; }
+
+      .bottomnav {
+        position: static;
+        width: 220px;
+        flex-direction: column;
+        border-top: none;
+        border-right: 1px solid #e7e5e4;
+        padding: 24px 12px 16px;
+        height: 100dvh;
+        overflow-y: auto;
+        flex-shrink: 0;
+      }
+      .nav-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        text-align: left;
+        margin-bottom: 2px;
+      }
+      .nav-item i { font-size: 20px; }
+      .nav-item.active { background: #f5f5f4; color: #D85A30; }
+
+      .sidebar-title {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1c1917;
+        margin-bottom: 4px;
+        padding: 0 12px;
+      }
+      .sidebar-sub {
+        display: block;
+        font-size: 12px;
+        color: #78716c;
+        margin-bottom: 20px;
+        padding: 0 12px;
+      }
+      .sidebar-footer {
+        display: block;
+        font-size: 11px;
+        color: #a8a29e;
+        line-height: 1.5;
+        margin-top: auto;
+        padding: 0 12px;
+      }
+
+      .content {
+        flex: 1;
+        padding: 32px 32px 32px;
+        max-width: 800px;
+      }
+      .section-title { font-size: 26px; }
+
+      .metric-grid { gap: 12px; }
+      .metric { padding: 14px 10px; }
+      .metric i { font-size: 26px; }
+      .metric-label { font-size: 13px; }
+      .metric-desc { font-size: 11px; }
+
+      .chart-wrap { height: 300px; }
+
+      .pill-grid, .compare-grid { gap: 12px; }
+    }
+  </style>
 </head>
-<body class="bg-stone-50 text-stone-800 h-screen flex flex-col md:flex-row overflow-hidden">
+<body>
 
-    <!-- Navigation / Sidebar -->
-    <nav class="md:w-64 bg-white border-r border-stone-200 flex flex-col p-4 z-10 shrink-0 md:h-full order-last md:order-first shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] md:shadow-none">
-        <div class="hidden md:block mb-8 px-2">
-            <h1 class="text-xl font-bold text-stone-900 leading-tight">Salud Articular<br><span class="text-sm font-normal text-stone-500">Guía para mi Bailarina</span></h1>
+  <!-- Top bar (mobile only) -->
+  <div class="topbar">
+    <i class="ti ti-heart topbar-icon" aria-hidden="true"></i>
+    <div>
+      <h1>Salud Articular</h1>
+      <span>Guía para mi bailarina</span>
+    </div>
+  </div>
+
+  <!-- Bottom nav (mobile) / Sidebar (desktop) -->
+  <nav class="bottomnav" role="navigation" aria-label="Secciones">
+    <!-- Desktop-only header inside nav -->
+    <span class="sidebar-title" style="display:none;">Salud Articular</span>
+    <span class="sidebar-sub" style="display:none;">Guía para mi bailarina</span>
+
+    <button class="nav-item active" onclick="navigate('resumen', this)" aria-label="Tu situación actual">
+      <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+      Situación
+    </button>
+    <button class="nav-item" onclick="navigate('alivio', this)" aria-label="Alivio del dolor">
+      <i class="ti ti-snowflake" aria-hidden="true"></i>
+      Alivio
+    </button>
+    <button class="nav-item" onclick="navigate('consecuencias', this)" aria-label="Riesgos y beneficios">
+      <i class="ti ti-scale" aria-hidden="true"></i>
+      Riesgos
+    </button>
+    <button class="nav-item" onclick="navigate('estrategia', this)" aria-label="Estrategia de supervivencia">
+      <i class="ti ti-shield" aria-hidden="true"></i>
+      Estrategia
+    </button>
+
+    <span class="sidebar-footer" style="display:none;">
+      * Esta guía es de apoyo. La indicación de tu médico ("descansar") es la única totalmente válida.
+    </span>
+  </nav>
+
+  <!-- Main content -->
+  <main class="content">
+
+    <!-- ── Sección 1: Situación ── -->
+    <section id="s-resumen" class="section active" aria-label="Tu situación actual">
+      <h2 class="section-title">Tu situación</h2>
+      <p class="section-sub">Analicemos juntos el equilibrio entre tu pasión por el baile y tu salud física.</p>
+
+      <div class="card card-accent-red">
+        <span class="tag tag-red">
+          <i class="ti ti-alert-triangle" style="font-size:11px; vertical-align:-1px;" aria-hidden="true"></i>
+          Problema principal
+        </span>
+        <p>Tienes un dolor agudo en la rodilla, agravado por los ensayos de bachata, salsa y danzón. El doctor fue claro: <strong>reposo y medicación</strong>. Ignorarlo empeora la lesión cada vez que bailas.</p>
+      </div>
+
+      <div class="card card-accent-green">
+        <span class="tag tag-green">
+          <i class="ti ti-music" style="font-size:11px; vertical-align:-1px;" aria-hidden="true"></i>
+          Tu pasión
+        </span>
+        <p>La adrenalina puede ocultar el dolor temporalmente, pero cuidarte hoy garantiza que puedas bailar por muchísimos años más. El objetivo no es prohibirte: es protegerte.</p>
+      </div>
+
+      <div class="dark-banner">
+        <h3>Señales a las que debes prestar atención</h3>
+        <div class="metric-grid">
+          <div class="metric">
+            <i class="ti ti-flame" aria-hidden="true"></i>
+            <div class="metric-label">Dolor</div>
+            <div class="metric-desc">Si aumenta al enfriar, hay inflamación activa</div>
+          </div>
+          <div class="metric">
+            <i class="ti ti-droplet" aria-hidden="true"></i>
+            <div class="metric-label">Hinchazón</div>
+            <div class="metric-desc">Líquido sinovial por la fricción del baile</div>
+          </div>
+          <div class="metric">
+            <i class="ti ti-settings" aria-hidden="true"></i>
+            <div class="metric-label">Estabilidad</div>
+            <div class="metric-desc">Sensación de que la rodilla "falla" o se bloquea</div>
+          </div>
         </div>
-        <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
-            <button onclick="navigate('resumen')" id="btn-resumen" class="nav-btn active flex items-center gap-2 w-full text-left px-4 py-3 rounded-lg bg-stone-100 text-stone-900 font-medium transition-colors whitespace-nowrap md:whitespace-normal">
-                <span class="text-xl">📋</span> Tu Situación Actual
-            </button>
-            <button onclick="navigate('alivio')" id="btn-alivio" class="nav-btn flex items-center gap-2 w-full text-left px-4 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-colors whitespace-nowrap md:whitespace-normal">
-                <span class="text-xl">🧊</span> Alivio de tu Dolor
-            </button>
-            <button onclick="navigate('consecuencias')" id="btn-consecuencias" class="nav-btn flex items-center gap-2 w-full text-left px-4 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-colors whitespace-nowrap md:whitespace-normal">
-                <span class="text-xl">⚖️</span> Tus Riesgos vs. Beneficios
-            </button>
-            <button onclick="navigate('estrategia')" id="btn-estrategia" class="nav-btn flex items-center gap-2 w-full text-left px-4 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-colors whitespace-nowrap md:whitespace-normal">
-                <span class="text-xl">🛡️</span> Nuestra Estrategia
-            </button>
+      </div>
+
+      <p class="footer-note">* Esta guía es de apoyo. La indicación médica de tu doctor es la única totalmente válida.</p>
+    </section>
+
+    <!-- ── Sección 2: Alivio ── -->
+    <section id="s-alivio" class="section" aria-label="Manejo del dolor">
+      <h2 class="section-title">Alivio del dolor</h2>
+      <p class="section-sub">Acciones inmediatas para aliviar tu rodilla mientras te preparas.</p>
+
+      <div class="card">
+        <h3>
+          <i class="ti ti-list-check" aria-hidden="true"></i>
+          Protocolo R.I.C.E.
+        </h3>
+        <div class="rice-item">
+          <i class="ti ti-bed" aria-hidden="true"></i>
+          <div>
+            <div class="rice-title">Reposo relativo</div>
+            <div class="rice-desc">Como sé que no quieres parar del todo, <strong>marca</strong> en los ensayos: sin impactos, sin giros bruscos sobre esa pierna y sin bajar demasiado el centro de gravedad (tan común en la bachata).</div>
+          </div>
         </div>
-        <div class="mt-auto hidden md:block text-xs text-stone-400 px-2 leading-relaxed">
-            *Esta guía es para apoyarte, mi amor. La instrucción de tu médico ("descansar") es la única indicación médica totalmente válida.*
+        <div class="rice-item">
+          <i class="ti ti-snowflake" aria-hidden="true"></i>
+          <div>
+            <div class="rice-title">Hielo (crioterapia)</div>
+            <div class="rice-desc">15–20 minutos <strong>inmediatamente después</strong> de bailar. Nunca directo sobre la piel, usa una toalla. Contrae los vasos y reduce la inflamación aguda.</div>
+          </div>
         </div>
-    </nav>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto p-4 md:p-8 w-full bg-stone-50 relative">
-        <div class="max-w-4xl mx-auto">
-
-            <!-- Section 1: Resumen -->
-            <section id="section-resumen" class="content-section block fade-in">
-                <div class="mb-6">
-                    <h2 class="text-3xl font-bold text-stone-900 mb-2">Análisis de tu Situación</h2>
-                    <p class="text-stone-600">Amor, busquemos juntos el equilibrio entre tu pasión por el baile y tu salud física.</p>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6 mb-8">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-coral-500">
-                        <h3 class="font-bold text-lg mb-2 flex items-center gap-2"><span class="text-coral-500">⚠️</span> El Problema Principal</h3>
-                        <p class="text-stone-600 text-sm leading-relaxed">
-                            Amor, tienes un dolor agudo en la rodilla, empeorado por el sobreesfuerzo de tus ensayos (bachata, salsa, danzón). Ya fuiste al doctor y su indicación es clara: <strong>reposo y medicación</strong>. Ignorar esto por las presentaciones que tienes en puerta solo está empeorando tu rodilla.
-                        </p>
-                    </div>
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 border-l-4 border-l-stone-400">
-                        <h3 class="font-bold text-lg mb-2 flex items-center gap-2"><span class="text-stone-500">🧠</span> Tu Pasión por el Baile</h3>
-                        <p class="text-stone-600 text-sm leading-relaxed">
-                            Sé que para ti, faltar a una presentación se siente catastrófico. La adrenalina y tu gran compromiso a menudo ocultan el dolor de forma temporal, pero esto te puede provocar un daño mucho mayor. El objetivo no es prohibirte bailar, sino apoyarte para que entiendas que <strong>cuidarte hoy garantiza que puedas bailar mañana</strong>.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="bg-stone-800 text-white p-6 rounded-xl shadow-md">
-                    <h3 class="text-xl font-semibold mb-4">Métricas Críticas a las que Debes Prestar Atención</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                        <div class="bg-stone-700 p-4 rounded-lg">
-                            <div class="text-3xl mb-1">🔥</div>
-                            <div class="font-bold">Tu Nivel de Dolor</div>
-                            <div class="text-xs text-stone-300 mt-1">Si aumenta después de enfriar, hay inflamación activa.</div>
-                        </div>
-                        <div class="bg-stone-700 p-4 rounded-lg">
-                            <div class="text-3xl mb-1">🧊</div>
-                            <div class="font-bold">Hinchazón</div>
-                            <div class="text-xs text-stone-300 mt-1">Acumulación de líquido sinovial por la fricción del baile.</div>
-                        </div>
-                        <div class="bg-stone-700 p-4 rounded-lg">
-                            <div class="text-3xl mb-1">⚙️</div>
-                            <div class="font-bold">Estabilidad</div>
-                            <div class="text-xs text-stone-300 mt-1">Sensación de que tu rodilla "falla", se debilita o se bloquea.</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Section 2: Alivio -->
-            <section id="section-alivio" class="content-section hidden fade-in">
-                <div class="mb-6">
-                    <h2 class="text-3xl font-bold text-stone-900 mb-2">Manejo del Dolor e Inflamación</h2>
-                    <p class="text-stone-600">Acciones inmediatas para aliviarte (asumiendo que sigues ensayando y preparándote).</p>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden mb-6">
-                    <div class="bg-stone-100 p-4 border-b border-stone-200">
-                        <h3 class="font-bold text-lg text-stone-800">Protocolo R.I.C.E. (Adaptado para ti, mi amor)</h3>
-                    </div>
-                    <div class="p-0">
-                        <ul class="divide-y divide-stone-100">
-                            <li class="p-4 hover:bg-stone-50 flex gap-4">
-                                <div class="text-2xl pt-1">🛌</div>
-                                <div>
-                                    <h4 class="font-bold text-stone-900">Reposo Relativo</h4>
-                                    <p class="text-sm text-stone-600 mt-1">Como sé que no quieres parar del todo, debes <strong>marcar</strong> en los ensayos. "Marcar" significa hacer la coreografía sin impactos, sin giros bruscos sobre esa pierna y sin bajar el centro de gravedad excesivamente (tan común en la bachata).</p>
-                                </div>
-                            </li>
-                            <li class="p-4 hover:bg-bg-stone-50 flex gap-4">
-                                <div class="text-2xl pt-1">🧊</div>
-                                <div>
-                                    <h4 class="font-bold text-stone-900">Hielo (Crioterapia)</h4>
-                                    <p class="text-sm text-stone-600 mt-1">15-20 minutos de hielo <strong>inmediatamente después</strong> de bailar o ensayar. Nunca lo apliques directo sobre tu piel (usa una toalla). Esto contrae los vasos sanguíneos y reduce la inflamación aguda.</p>
-                                </div>
-                            </li>
-                            <li class="p-4 hover:bg-stone-50 flex gap-4">
-                                <div class="text-2xl pt-1">🧦</div>
-                                <div>
-                                    <h4 class="font-bold text-stone-900">Compresión</h4>
-                                    <p class="text-sm text-stone-600 mt-1">Usa una rodillera elástica suave durante el día para darte soporte y bajar la hinchazón. <em>Nota: Depender de la rodillera para bailar debilita tus músculos a largo plazo.</em></p>
-                                </div>
-                            </li>
-                            <li class="p-4 hover:bg-stone-50 flex gap-4">
-                                <div class="text-2xl pt-1">🛋️</div>
-                                <div>
-                                    <h4 class="font-bold text-stone-900">Elevación</h4>
-                                    <p class="text-sm text-stone-600 mt-1">Al llegar a casa y al dormir, pon un par de almohadas bajo tu tobillo o pantorrilla (no directo bajo la rodilla) para mantener la pierna en alto y facilitar el drenaje de líquidos.</p>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div class="bg-coral-50 p-5 rounded-xl border border-coral-100">
-                        <h4 class="font-bold text-coral-800 mb-2">💊 Medicación</h4>
-                        <p class="text-sm text-coral-700">Por favor, toma <strong>estrictamente</strong> lo que te recetó el doctor (tus antiinflamatorios). <br><br><strong>Peligro:</strong> No vayas a tomar analgésicos <em>justo antes</em> de bailar solo para "no sentir el dolor". El dolor es la alarma de tu cuerpo; si la apagas, podrías lastimarte gravemente sin darte cuenta.</p>
-                    </div>
-                    <div class="bg-sage-50 p-5 rounded-xl border border-sage-100">
-                        <h4 class="font-bold text-sage-800 mb-2">🩹 Terapias Alternativas</h4>
-                        <p class="text-sm text-sage-700"><strong>Kinesiotape:</strong> Las cintas de colores pueden darte un excelente soporte propioceptivo. Debe aplicártelas un fisioterapeuta.<br><br><strong>Masaje de descarga:</strong> Pero <em>solo</em> en tus cuádriceps y pantorrillas, nunca directo sobre la articulación que tienes inflamada.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Section 3: Consecuencias (Chart) -->
-            <section id="section-consecuencias" class="content-section hidden fade-in">
-                <div class="mb-6">
-                    <h2 class="text-3xl font-bold text-stone-900 mb-2">El Futuro de tu Rodilla</h2>
-                    <p class="text-stone-600">Amor, mira la proyección de tu salud articular: Seguir bailando con dolor vs. Hacerle caso al médico.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 mb-6">
-                    <p class="text-sm text-stone-500 mb-4 text-center">Interactivo: Compara cómo evolucionará tu rodilla a lo largo del tiempo.</p>
-                    
-                    <!-- CRITICAL: Chart Container specifically styled to prevent overflow -->
-                    <div class="chart-container">
-                        <canvas id="kneeChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6 mt-6">
-                    <div class="bg-white p-5 rounded-xl border-l-4 border-coral-500 shadow-sm">
-                        <h3 class="font-bold text-lg mb-2">¿Qué pasa si NO te checas ni descansas?</h3>
-                        <ul class="text-sm text-stone-600 space-y-2 list-disc pl-4">
-                            <li><strong>Tendinopatía Crónica:</strong> Tu tendón rotuliano se degenera. El dolor se volverá constante, incluso al caminar.</li>
-                            <li><strong>Rotura de Menisco o Ligamento:</strong> Al compensar el dolor, pisarás mal. En un giro de salsa, tu ligamento cruzado o menisco podría ceder.</li>
-                            <li><strong>Cirugía:</strong> La consecuencia final. Significa de 6 a 9 meses de rehabilitación <strong>absoluta</strong> sin poder bailar nada.</li>
-                        </ul>
-                    </div>
-                    <div class="bg-white p-5 rounded-xl border-l-4 border-sage-500 shadow-sm">
-                        <h3 class="font-bold text-lg mb-2">¿Qué pasa si SÍ descansas ahora?</h3>
-                        <ul class="text-sm text-stone-600 space-y-2 list-disc pl-4">
-                            <li><strong>Desinflamación aguda:</strong> Tus tejidos tendrán tiempo de recuperarse antes de una lesión grave.</li>
-                            <li><strong>Recuperación en semanas:</strong> Si te pierdes una presentación hoy, salvarás toda tu temporada del próximo año.</li>
-                            <li><strong>Longevidad Articular:</strong> Podrás seguir bailando a un nivel espectacular por muchísimos años más.</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Section 4: Estrategia -->
-            <section id="section-estrategia" class="content-section hidden fade-in">
-                <div class="mb-6">
-                    <h2 class="text-3xl font-bold text-stone-900 mb-2">Estrategia de Supervivencia</h2>
-                    <p class="text-stone-600">Amor, como tus presentaciones son inminentes y sé que no quieres cancelar, hagamos este plan de control de daños juntos.</p>
-                </div>
-
-                <div class="space-y-4">
-                    
-                    <!-- Accordion Item 1 -->
-                    <div class="bg-white border border-stone-200 rounded-lg overflow-hidden">
-                        <button onclick="toggleAccordion('acc1')" class="w-full px-6 py-4 text-left font-bold text-stone-800 bg-stone-50 hover:bg-stone-100 flex justify-between items-center focus:outline-none">
-                            1. Negociación Coreográfica (Lo más importante)
-                            <span id="icon-acc1" class="text-xl transform transition-transform">+</span>
-                        </button>
-                        <div id="content-acc1" class="px-6 py-4 bg-white text-stone-600 text-sm hidden">
-                            Habla con tu pareja de baile o coreógrafo. Es crucial <strong>modificar tu rutina</strong> para estas presentaciones:<br><br>
-                            - Eliminen caídas bruscas (drops) o "dips" donde tu rodilla afectada cargue todo el peso.<br>
-                            - Reduzcan los giros múltiples (spins) sobre esa pierna. Que tu pierna sana sea el eje, no la lesionada.<br>
-                            - Cambia tu calzado si es posible: usa zapatos con mejor amortiguación o un tacón más bajo temporalmente.
-                        </div>
-                    </div>
-
-                    <!-- Accordion Item 2 -->
-                    <div class="bg-white border border-stone-200 rounded-lg overflow-hidden">
-                        <button onclick="toggleAccordion('acc2')" class="w-full px-6 py-4 text-left font-bold text-stone-800 bg-stone-50 hover:bg-stone-100 flex justify-between items-center focus:outline-none">
-                            2. El Ritual de tu Calentamiento
-                            <span id="icon-acc2" class="text-xl transform transition-transform">+</span>
-                        </button>
-                        <div id="content-acc2" class="px-6 py-4 bg-white text-stone-600 text-sm hidden">
-                            No puedes llegar directamente a bailar. Necesitas al menos <strong>20 minutos de preparación</strong> previa:<br><br>
-                            - Movilidad articular muy suave (sin peso).<br>
-                            - Calentamiento de glúteos y cadena posterior: tu dolor de rodilla muchas veces es por falta de activación en los glúteos. Al activarlos, les quitas carga a tus rodillas.<br>
-                            - Usa calor (compresa caliente) <em>solo antes</em> de bailar para flexibilizar la zona. (Recuerda: El hielo es para el final).
-                        </div>
-                    </div>
-
-                    <!-- Accordion Item 3 -->
-                    <div class="bg-white border border-stone-200 rounded-lg overflow-hidden">
-                        <button onclick="toggleAccordion('acc3')" class="w-full px-6 py-4 text-left font-bold text-stone-800 bg-stone-50 hover:bg-stone-100 flex justify-between items-center focus:outline-none">
-                            3. Nuestro Límite de no Retorno
-                            <span id="icon-acc3" class="text-xl transform transition-transform">+</span>
-                        </button>
-                        <div id="content-acc3" class="px-6 py-4 bg-white text-stone-600 text-sm hidden">
-                            Hagamos un pacto, amor. Debemos establecer una "señal de alerta". Si durante el ensayo o la presentación sientes un dolor punzante repentino (como una aguja o un "tronido"), <strong>debes parar inmediatamente</strong> y bajar del escenario. Seguir después de ese aviso garantiza una lesión grave.
-                        </div>
-                    </div>
-
-                </div>
-                
-                <div class="mt-8 p-6 bg-stone-900 text-white rounded-xl text-center shadow-lg">
-                    <h3 class="font-bold text-lg mb-2">Mi compromiso contigo</h3>
-                    <p class="text-sm text-stone-300">
-                        No te voy a regañar; sé lo apasionada y dedicada que eres con el baile. Pero quiero ser tu mejor apoyo: yo te prepararé tus compresas de hielo, te ayudaré a acomodar tus almohadas y te cuidaré en todo lo que necesites. Te recuerdo con todo mi amor que prefiero verte bailar feliz durante 10 años más, a que brilles en una sola presentación y te lastimes de gravedad. ¡Te amo y estoy aquí para cuidarte!
-                    </p>
-                </div>
-            </section>
-
+        <div class="rice-item">
+          <i class="ti ti-bandage" aria-hidden="true"></i>
+          <div>
+            <div class="rice-title">Compresión</div>
+            <div class="rice-desc">Rodillera elástica suave durante el día para soporte. No dependas de ella siempre al bailar: debilita los músculos a largo plazo.</div>
+          </div>
         </div>
-    </main>
+        <div class="rice-item">
+          <i class="ti ti-armchair" aria-hidden="true"></i>
+          <div>
+            <div class="rice-title">Elevación</div>
+            <div class="rice-desc">Al llegar a casa y al dormir, almohadas bajo el tobillo (no bajo la rodilla directamente) para facilitar el drenaje de líquidos.</div>
+          </div>
+        </div>
+      </div>
 
-    <script>
-        // --- Navigation Logic ---
-        function navigate(sectionId) {
-            // Hide all sections
-            document.querySelectorAll('.content-section').forEach(el => {
-                el.classList.add('hidden');
-                el.classList.remove('block');
-            });
-            
-            // Show target section
-            const target = document.getElementById('section-' + sectionId);
-            if(target) {
-                target.classList.remove('hidden');
-                target.classList.add('block');
+      <div class="pill-grid">
+        <div class="pill-card red">
+          <h4><i class="ti ti-pill" aria-hidden="true"></i> Medicación</h4>
+          <p>Toma <strong>estrictamente</strong> lo recetado. No tomes analgésicos <em>antes</em> de bailar solo para no sentir el dolor: es la alarma de tu cuerpo, y apagarla puede provocar una lesión grave sin que te des cuenta.</p>
+        </div>
+        <div class="pill-card green">
+          <h4><i class="ti ti-first-aid-kit" aria-hidden="true"></i> Terapias</h4>
+          <p><strong>Kinesiotape:</strong> soporte propioceptivo, que te lo aplique un fisioterapeuta.<br><br><strong>Masaje:</strong> solo en cuádriceps y pantorrillas, nunca directo en la articulación inflamada.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Sección 3: Consecuencias ── -->
+    <section id="s-consecuencias" class="section" aria-label="Riesgos y beneficios">
+      <h2 class="section-title">Tus riesgos vs. beneficios</h2>
+      <p class="section-sub">Proyección de tu salud articular: seguir bailando con dolor versus hacerle caso al médico.</p>
+
+      <div class="card">
+        <p style="font-size:11px; color:#78716c; text-align:center; margin-bottom:12px;">Nivel estimado de daño articular / dolor a lo largo del tiempo</p>
+        <div class="chart-wrap">
+          <canvas id="kneeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="card card-accent-red">
+          <h3 style="color:#993C1D;">Sin reposo</h3>
+          <ul>
+            <li><strong>Tendinopatía crónica:</strong> el tendón se degenera y el dolor se vuelve constante, incluso al caminar.</li>
+            <li><strong>Rotura de menisco o ligamento:</strong> al compensar el dolor pisarás mal; en un giro de salsa puede ceder.</li>
+            <li><strong>Cirugía:</strong> 6–9 meses de rehabilitación absoluta sin poder bailar.</li>
+          </ul>
+        </div>
+        <div class="card card-accent-green">
+          <h3 style="color:#0F6E56;">Con reposo</h3>
+          <ul>
+            <li><strong>Desinflamación:</strong> los tejidos se recuperan antes de que ocurra un daño grave.</li>
+            <li><strong>Recuperación en semanas:</strong> perderte una presentación hoy salva toda tu temporada de mañana.</li>
+            <li><strong>Longevidad:</strong> podrás bailar a nivel espectacular por muchos años más.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Sección 4: Estrategia ── -->
+    <section id="s-estrategia" class="section" aria-label="Estrategia de supervivencia">
+      <h2 class="section-title">Nuestra estrategia</h2>
+      <p class="section-sub">Como las presentaciones son inminentes, hagamos juntos este plan de control de daños.</p>
+
+      <div class="accordion">
+        <button class="acc-btn" onclick="toggleAcc(this)">
+          1. Negociación coreográfica (lo más importante)
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </button>
+        <div class="acc-body">
+          Habla con tu pareja de baile o coreógrafo para modificar la rutina de estas presentaciones:<br><br>
+          • Eliminen <em>drops</em> o dips donde tu rodilla afectada cargue todo el peso.<br>
+          • Reduzcan los giros múltiples sobre esa pierna; que tu pierna sana sea el eje.<br>
+          • Usa zapatos con mejor amortiguación o un tacón más bajo temporalmente.
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="acc-btn" onclick="toggleAcc(this)">
+          2. Ritual de calentamiento
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </button>
+        <div class="acc-body">
+          No puedes llegar directamente a bailar. Necesitas al menos <strong>20 minutos de preparación</strong>:<br><br>
+          • Movilidad articular muy suave, sin carga de peso.<br>
+          • Activación de glúteos y cadena posterior: reduces la carga directa en la rodilla.<br>
+          • Usa calor (compresa caliente) <em>antes</em> de bailar para flexibilizar la zona. Recuerda: el hielo va siempre al final.
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="acc-btn" onclick="toggleAcc(this)">
+          3. Nuestro límite de no retorno
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </button>
+        <div class="acc-body">
+          Hagamos un pacto. Si durante el ensayo o la presentación sientes un dolor punzante repentino — como una aguja o un "tronido" — <strong>debes parar inmediatamente</strong> y bajar del escenario.<br><br>
+          Seguir después de esa señal garantiza una lesión grave.
+        </div>
+      </div>
+
+      <div class="love-note">
+        <h3>
+          <i class="ti ti-heart" style="color:#ef4444; margin-right:6px;" aria-hidden="true"></i>
+          Mi compromiso contigo
+        </h3>
+        <p>
+          No te voy a regañar; sé lo apasionada y dedicada que eres. Yo te prepararé el hielo, acomodaré tus almohadas y estaré aquí en todo lo que necesites. Con todo mi amor te digo: prefiero verte bailar feliz durante 10 años más, a que brilles en una sola presentación y te lastimes de gravedad. ¡Te amo!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ── Navigation ──
+    function navigate(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('s-' + id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'consecuencias') setTimeout(renderChart, 80);
+    }
+
+    // ── Accordion ──
+    function toggleAcc(btn) {
+      const body = btn.nextElementSibling;
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      btn.classList.toggle('open', !isOpen);
+    }
+
+    // ── Chart ──
+    let chartInst = null;
+
+    function renderChart() {
+      const ctx = document.getElementById('kneeChart');
+      if (!ctx) return;
+      if (chartInst) { chartInst.destroy(); chartInst = null; }
+
+      chartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Hoy', 'Presentación', '1 mes', '3 meses', '6 meses'],
+          datasets: [
+            {
+              label: 'Sin reposo (bailas con dolor)',
+              data: [20, 40, 65, 85, 100],
+              borderColor: '#D85A30',
+              backgroundColor: 'rgba(216,90,48,0.08)',
+              borderWidth: 2.5,
+              tension: 0.4,
+              fill: true,
+              pointBackgroundColor: '#D85A30',
+              pointRadius: 5
+            },
+            {
+              label: 'Con reposo y terapia',
+              data: [20, 30, 15, 5, 0],
+              borderColor: '#1D9E75',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              borderDash: [5, 4],
+              tension: 0.4,
+              fill: false,
+              pointBackgroundColor: '#1D9E75',
+              pointRadius: 5
             }
-
-            // Update button styles
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('bg-stone-100', 'text-stone-900', 'font-medium');
-                btn.classList.add('text-stone-600', 'hover:bg-stone-50');
-            });
-            
-            const activeBtn = document.getElementById('btn-' + sectionId);
-            if(activeBtn) {
-                activeBtn.classList.remove('text-stone-600', 'hover:bg-stone-50');
-                activeBtn.classList.add('bg-stone-100', 'text-stone-900', 'font-medium');
-            }
-
-            // Render chart if navigating to that section
-            if(sectionId === 'consecuencias') {
-                setTimeout(renderChart, 100); // Slight delay to ensure container is visible for sizing
-            }
-        }
-
-        // --- Accordion Logic ---
-        function toggleAccordion(id) {
-            const content = document.getElementById('content-' + id);
-            const icon = document.getElementById('icon-' + id);
-            
-            if (content.classList.contains('hidden')) {
-                content.classList.remove('hidden');
-                icon.style.transform = 'rotate(45deg)';
-            } else {
-                content.classList.add('hidden');
-                icon.style.transform = 'rotate(0deg)';
-            }
-        }
-
-        // --- Chart.js Logic ---
-        let kneeChartInstance = null;
-
-        function renderChart() {
-            const ctx = document.getElementById('kneeChart');
-            if(!ctx) return;
-
-            // Destroy previous instance to prevent ghosting on re-renders
-            if (kneeChartInstance) {
-                kneeChartInstance.destroy();
-            }
-
-            const dataIgnorar = [20, 40, 65, 85, 100]; // Damage increases rapidly
-            const dataCuidar = [20, 30, 15, 5, 0];    // Pain/Damage decreases
-
-            kneeChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Semana Actual', 'Próxima Presentación', '1 Mes Después', '3 Meses (Futuro)', '6 Meses'],
-                    datasets: [
-                        {
-                            label: 'Si ignoras al doctor (Bailas con dolor)',
-                            data: dataIgnorar,
-                            borderColor: '#ef4444', // Coral-500
-                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                            borderWidth: 3,
-                            tension: 0.4,
-                            fill: true,
-                            pointBackgroundColor: '#ef4444',
-                            pointRadius: 5
-                        },
-                        {
-                            label: 'Si le haces caso (Reposo relativo y Terapia)',
-                            data: dataCuidar,
-                            borderColor: '#10b981', // Sage-500
-                            backgroundColor: 'transparent',
-                            borderWidth: 3,
-                            borderDash: [5, 5],
-                            tension: 0.4,
-                            fill: false,
-                            pointBackgroundColor: '#10b981',
-                            pointRadius: 5
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false, // CRITICAL for filling the custom container height
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                font: { family: 'Inter', size: 12 },
-                                usePointStyle: true,
-                                padding: 20
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
-                            titleFont: { family: 'Inter', size: 13 },
-                            bodyFont: { family: 'Inter', size: 13 },
-                            padding: 12,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) label += ': ';
-                                    
-                                    // Custom text based on value
-                                    if(context.datasetIndex === 0) { // Ignorar
-                                        if(context.raw >= 85) return label + "Riesgo crítico (Posible cirugía)";
-                                        if(context.raw >= 60) return label + "Daño estructural, dolor crónico";
-                                        return label + "Aumento de inflamación";
-                                    } else { // Cuidar
-                                        if(context.raw <= 15) return label + "Recuperación, lista para bailar al 100%";
-                                        return label + "Disminución gradual de inflamación";
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 110,
-                            title: {
-                                display: true,
-                                text: 'Nivel de Daño Articular / Dolor',
-                                font: { family: 'Inter', size: 12, weight: 'bold' },
-                                color: '#78716c'
-                            },
-                            ticks: { display: false }, // Hide numbers, rely on visual trend
-                            grid: { color: '#f5f5f4' }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                font: { family: 'Inter', size: 11 },
-                                color: '#78716c',
-                                maxRotation: 45,
-                                minRotation: 0
-                            }
-                        }
-                    }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { size: 11 },
+                usePointStyle: true,
+                padding: 16,
+                color: '#78716c'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1c1917',
+              titleFont: { size: 12 },
+              bodyFont: { size: 11 },
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: function(ctx) {
+                  if (ctx.datasetIndex === 0) {
+                    if (ctx.raw >= 85) return 'Riesgo crítico — posible cirugía';
+                    if (ctx.raw >= 60) return 'Daño estructural, dolor crónico';
+                    return 'Aumento de inflamación';
+                  } else {
+                    if (ctx.raw <= 15) return 'Recuperación, lista para bailar al 100%';
+                    return 'Disminución gradual de la inflamación';
+                  }
                 }
-            });
-        }
-        
-        // Ensure chart is responsive to window resize
-        window.addEventListener('resize', () => {
-            if(document.getElementById('section-consecuencias').classList.contains('block') && kneeChartInstance){
-                kneeChartInstance.resize();
+              }
             }
-        });
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 110,
+              ticks: { display: false },
+              grid: { color: '#f5f5f4' },
+              title: {
+                display: true,
+                text: 'Nivel de daño articular / dolor',
+                font: { size: 11 },
+                color: '#a8a29e'
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, color: '#78716c', maxRotation: 30 }
+            }
+          }
+        }
+      });
+    }
 
-    </script>
+    window.addEventListener('resize', () => {
+      if (chartInst) chartInst.resize();
+    });
+  </script>
 </body>
 </html>
